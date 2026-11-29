@@ -4,6 +4,15 @@
 # history, ever.
 set -e
 
+# The hooks plane is a development concern. Inside npm install/publish the
+# tree is a packed or cloned copy without a .git directory, and demanding
+# gitleaks there makes every consumer bootstrap a scanner it does not
+# need. Install the hooks only in the dev checkout context.
+if [ ! -d .git ]; then
+  echo "install-hooks: no .git directory (the packed/install context); the hooks plane is skipped"
+  exit 0
+fi
+
 if ! command -v gitleaks >/dev/null 2>&1; then
   cat >&2 <<'MSG'
 ERROR: gitleaks is not on PATH. Install it before installing hooks:
